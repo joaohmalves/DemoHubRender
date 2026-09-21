@@ -1,16 +1,29 @@
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useDemos } from '../hooks/useDemos';
+import { useOnebankLinkNotification } from '../hooks/useOnebankLinkNotification';
 import { Badge } from '../components/common/Badge';
 import { LiveDemoPanel } from '../components/agent-workspace/LiveDemoPanel';
 import { FlowViewer } from '../components/agent-workspace/FlowViewer';
 import { DemoScript } from '../components/agent-workspace/DemoScript';
 import { SuggestedQuestions } from '../components/agent-workspace/SuggestedQuestions';
+import { LinkNotificationCard } from '../components/agent-workspace/LinkNotificationCard';
 import styles from './AgentPage.module.css';
+
+// Notificação de link fica restrita à vertical Financeiro (OneBank), que é
+// quem já possui o canal SSE (/api/onebank/cognigy/stream) usado para
+// receber eventos em tempo real vindos do backend.
+const ONEBANK_AGENT_ID = 'banking-support';
 
 export function AgentPage() {
   const { agentId } = useParams<{ agentId: string }>();
   const { agents, loading, error } = useDemos();
   const agent = agentId ? agents.find((a) => a.id === agentId) : undefined;
+
+  const isOnebankVertical = agentId === ONEBANK_AGENT_ID;
+
+  // O hook só abre a conexão SSE quando estamos na página da vertical
+  // OneBank; nas demais verticais fica desabilitado.
+  const { notification, dismiss } = useOnebankLinkNotification(isOnebankVertical);
 
   if (loading) {
     return <p>Carregando...</p>;
@@ -23,6 +36,10 @@ export function AgentPage() {
 
   return (
     <div className={styles.page}>
+      {isOnebankVertical && notification && (
+        <LinkNotificationCard url={notification.url} onDismiss={dismiss} />
+      )}
+
       <Link to="/" className={styles.back}>
         ← Back to Agents
       </Link>
