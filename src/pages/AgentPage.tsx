@@ -13,6 +13,7 @@ const ONEBANK_AGENT_IDS = [
   'banking-support',
   'demo-dragon-pass',
   'financeiro',
+  'demo-azul'
 ];
 
 export function AgentPage() {
