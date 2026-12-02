@@ -81,3 +81,17 @@ a {
   background: var(--color-border-strong);
   border-radius: 8px;
 }
+
+/* Webchat (Cognigy) tem fundo branco fixo: trava a cor do texto em preto,
+   independente do tema do site. */
+.webchat-input-message-input,
+#webchatInputMessageInputInTextMode {
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+  caret-color: #000 !important;
+}
+
+.webchat-input-message-input::placeholder {
+  color: #666 !important;
+  -webkit-text-fill-color: #666 !important;
+}
